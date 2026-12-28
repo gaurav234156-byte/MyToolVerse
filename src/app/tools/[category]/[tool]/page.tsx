@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { allTools, getToolBySlug, getRelatedTools } from "@/data/tools-index";
+import { AdUnit } from "@/components/ads/ad-unit";
 import { categoryMap } from "@/data/categories";
 import { Badge } from "@/components/ui/badge";
 import { ToolCard } from "@/components/shared/tool-card";
@@ -23,40 +24,19 @@ export async function generateMetadata({
 }: {
   params: Promise<{ category: string; tool: string }>;
 }): Promise<Metadata> {
-const { category, tool: toolSlug } = await params;
-const tool = getToolBySlug(toolSlug, category);
+  const { category, tool: toolSlug } = await params;
+  const tool = getToolBySlug(category, toolSlug);
   if (!tool) return {};
-
-  const url = `https://mytoolverse.vercel.app/tools/${tool.category}/${tool.slug}`;
-  const title = `${tool.name} — Free Online Tool`;
-  const ogTitle = `${tool.name} | MyToolVerse`;
-
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://mytoolverse.vercel.app").replace(/\/+$/, "");
+  const canonical = `${baseUrl}/tools/${tool.category}/${tool.slug}`;
   return {
-    title,
+    title: `${tool.name} — Free Online Tool`,
     description: tool.shortDescription,
-    alternates: {
-      canonical: `/tools/${tool.category}/${tool.slug}`,
-    },
+    alternates: { canonical },
+    robots: { index: tool.isLive, follow: true },
     openGraph: {
-      title: ogTitle,
+      title: `${tool.name} | MyToolVerse`,
       description: tool.shortDescription,
-      url,
-      type: "website",
-      siteName: "MyToolVerse",
-      images: [
-        {
-          url: "/og-default.png",
-          width: 1200,
-          height: 630,
-          alt: "MyToolVerse — Free Online Tools",
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: ogTitle,
-      description: tool.shortDescription,
-      images: ["/og-default.png"],
     },
   };
 }
@@ -67,31 +47,14 @@ export default async function ToolPage({
   params: Promise<{ category: string; tool: string }>;
 }) {
   const { category, tool: toolSlug } = await params;
-  const tool = getToolBySlug(toolSlug, category);
-if (!tool) notFound();
+  const tool = getToolBySlug(category, toolSlug);
+  if (!tool) notFound();
+
   const cat = categoryMap[tool.category];
   const related = getRelatedTools(tool);
-const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    name: tool.name,
-    description: tool.shortDescription,
-    applicationCategory: "UtilitiesApplication",
-    operatingSystem: "Any",
-    url: `https://mytoolverse.vercel.app/tools/${tool.category}/${tool.slug}`,
-    offers: {
-      "@type": "Offer",
-      price: "0",
-      priceCurrency: "USD",
-    },
-  };
 
   return (
     <div className="container py-10">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
       {/* Breadcrumb */}
       <nav className="mb-8 flex items-center gap-1.5 text-sm text-muted-foreground">
         <Link href="/" className="hover:text-foreground">
@@ -131,6 +94,8 @@ const jsonLd = {
           <div className="rounded-2xl border border-border bg-card p-6 sm:p-8">
             <ToolEngineRenderer tool={tool} />
           </div>
+
+          <AdUnit slot={process.env.NEXT_PUBLIC_ADSENSE_TOOL_SLOT} className="my-8" />
 
           {/* Description */}
           <div className="mt-10">

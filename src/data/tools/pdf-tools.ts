@@ -62,11 +62,11 @@ export const pdfTools: Tool[] = [
     longDescription:
       "Word to PDF converts Microsoft Word documents into PDF, preserving fonts, images, and layout so the file looks identical on any device.",
     category: "pdf-tools",
-    engine: "word-to-pdf",
+    engine: "pdf-generic",
     acceptsUpload: true,
     acceptedFormats: [".doc", ".docx"],
     popular: true,
-    isLive: true,
+    isLive: false,
     faqs: [
       { question: "Will my formatting stay the same?", answer: "Yes, fonts, spacing, and images are preserved as closely as the PDF format allows." },
       { question: "Does this work with .doc and .docx?", answer: "Both legacy .doc and modern .docx files are supported." },
@@ -79,11 +79,11 @@ export const pdfTools: Tool[] = [
     longDescription:
       "PDF to Word extracts text, images, and layout from a PDF into an editable .docx file, so you can revise content without retyping it.",
     category: "pdf-tools",
-    engine: "pdf-to-word",
+    engine: "pdf-generic",
     acceptsUpload: true,
     acceptedFormats: [".pdf"],
     trending: true,
-    isLive: true,
+    isLive: false,
     faqs: [
       { question: "Will tables convert correctly?", answer: "Simple tables convert well; complex nested tables may need minor manual adjustment afterward." },
       { question: "Can I edit the result in Google Docs?", answer: "Yes, the output .docx opens in Word, Google Docs, and most word processors." },
@@ -112,10 +112,10 @@ export const pdfTools: Tool[] = [
     longDescription:
       "PDF to Excel detects tabular data inside a PDF and rebuilds it as rows and columns in an XLSX file you can sort, filter, and calculate with.",
     category: "pdf-tools",
-    engine: "pdf-to-excel",
+    engine: "pdf-generic",
     acceptsUpload: true,
     acceptedFormats: [".pdf"],
-    isLive: true,
+    isLive: false,
     faqs: [
       { question: "Does this work on scanned PDFs?", answer: "Best results come from text-based PDFs. Scanned tables may need OCR first." },
     ],
@@ -127,10 +127,10 @@ export const pdfTools: Tool[] = [
     longDescription:
       "PDF to PowerPoint rebuilds each PDF page as a slide, keeping images and text positioned so you can keep presenting and editing in PPTX.",
     category: "pdf-tools",
-    engine: "pdf-to-powerpoint",
+    engine: "pdf-generic",
     acceptsUpload: true,
     acceptedFormats: [".pdf"],
-    isLive: true,
+    isLive: false,
     faqs: [
       { question: "Will each PDF page become one slide?", answer: "Yes, by default each page maps to one slide in the resulting deck." },
     ],
@@ -142,10 +142,10 @@ export const pdfTools: Tool[] = [
     longDescription:
       "PowerPoint to PDF flattens your slide deck into a PDF, preserving transitions' final state, fonts, and image placement for easy sharing.",
     category: "pdf-tools",
-    engine: "powerpoint-to-pdf",
+    engine: "pdf-generic",
     acceptsUpload: true,
     acceptedFormats: [".ppt", ".pptx"],
-    isLive: true,
+    isLive: false,
     faqs: [
       { question: "Are speaker notes included?", answer: "By default only slide content is exported; notes can be added as an option before converting." },
     ],
@@ -225,7 +225,7 @@ export const pdfTools: Tool[] = [
     engine: "pdf-protect",
     acceptsUpload: true,
     acceptedFormats: [".pdf"],
-    isLive: true,
+    isLive: false,
     faqs: [
       { question: "What encryption is used?", answer: "Standard PDF encryption is applied, matching what Adobe Acrobat and major PDF readers support." },
       { question: "What happens if I forget the password?", answer: "There is no recovery option, so store the password somewhere safe before closing the tab." },
@@ -241,7 +241,7 @@ export const pdfTools: Tool[] = [
     engine: "pdf-unlock",
     acceptsUpload: true,
     acceptedFormats: [".pdf"],
-    isLive: true,
+    isLive: false,
     faqs: [
       { question: "Do I need to know the current password?", answer: "Yes, you must enter the existing password; this tool doesn't crack unknown passwords." },
     ],
@@ -315,11 +315,11 @@ export const pdfTools: Tool[] = [
     longDescription:
       "OCR PDF scans the images inside your document and recognizes the text within them, turning a flat scan into a PDF you can search, select, and copy from.",
     category: "pdf-tools",
-    engine: "pdf-ocr",
+    engine: "pdf-generic",
     acceptsUpload: true,
     acceptedFormats: [".pdf"],
     trending: true,
-    isLive: true,
+    isLive: false,
     faqs: [
       { question: "What languages does OCR support?", answer: "Major languages including English, Spanish, French, German, and more are supported." },
       { question: "Does OCR work on photos of documents?", answer: "Yes, as long as text is reasonably clear and not too distorted." },
@@ -332,10 +332,10 @@ export const pdfTools: Tool[] = [
     longDescription:
       "Compare PDF lines up two documents side by side and highlights added, removed, and changed content, helpful for reviewing contract revisions.",
     category: "pdf-tools",
-    engine: "pdf-compare",
+    engine: "pdf-generic",
     acceptsUpload: true,
     acceptedFormats: [".pdf"],
-    isLive: true,
+    isLive: false,
     faqs: [
       { question: "Can it compare scanned documents?", answer: "Text-based comparison works best; scanned pages are compared visually instead." },
     ],
@@ -347,10 +347,10 @@ export const pdfTools: Tool[] = [
     longDescription:
       "PDF to PDF/A converts your document into the ISO archival standard, embedding fonts and metadata so the file remains readable decades from now.",
     category: "pdf-tools",
-    engine: "pdf-to-pdfa",
+    engine: "pdf-generic",
     acceptsUpload: true,
     acceptedFormats: [".pdf"],
-    isLive: true,
+    isLive: false,
     faqs: [
       { question: "Why would I need PDF/A instead of regular PDF?", answer: "PDF/A is often required for legal, government, or long-term records archiving." },
     ],

@@ -4,484 +4,67 @@ import * as React from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
-function NumberField({
-  label,
-  value,
-  onChange,
-  suffix,
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  suffix?: string;
+function NumberField({ label, value, onChange, suffix, min, step = "any" }: {
+  label: string; value: string; onChange: (v: string) => void; suffix?: string; min?: number; step?: string;
 }) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <label className="text-sm font-medium">{label}</label>
-      <div className="relative">
-        <Input
-          type="number"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          inputMode="decimal"
-        />
-        {suffix && (
-          <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
-            {suffix}
-          </span>
-        )}
-      </div>
+  return <div className="flex flex-col gap-1.5">
+    <label className="text-sm font-medium">{label}</label>
+    <div className="relative">
+      <Input type="number" min={min} step={step} value={value} onChange={(e) => onChange(e.target.value)} inputMode="decimal" />
+      {suffix && <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">{suffix}</span>}
     </div>
-  );
+  </div>;
 }
 
 function ResultBox({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="rounded-xl bg-primary-soft px-5 py-4 text-center">
-      <p className="font-display text-2xl font-bold text-primary">{children}</p>
-    </div>
-  );
+  return <div aria-live="polite" className="rounded-xl bg-primary-soft px-5 py-4 text-center"><p className="font-display text-xl font-bold text-primary sm:text-2xl">{children}</p></div>;
 }
 
 function PercentageCalculator() {
-  const [a, setA] = React.useState("");
-  const [b, setB] = React.useState("");
-  const x = parseFloat(a);
-  const y = parseFloat(b);
-  const valid = !isNaN(x) && !isNaN(y) && y !== 0;
-  const result = valid ? ((x / y) * 100).toFixed(2) : null;
-
-  return (
-    <div className="flex flex-col gap-5">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <NumberField label="What is" value={a} onChange={setA} />
-        <NumberField label="Percent of" value={b} onChange={setB} />
-      </div>
-      {result && <ResultBox>{a} is {result}% of {b}</ResultBox>}
+  const [mode, setMode] = React.useState<"of" | "what" | "change">("of");
+  const [a, setA] = React.useState(""); const [b, setB] = React.useState("");
+  const x = Number(a); const y = Number(b);
+  const valid = a.trim() !== "" && b.trim() !== "" && Number.isFinite(x) && Number.isFinite(y) && (mode !== "what" || y !== 0) && (mode !== "change" || x !== 0);
+  const result = !valid ? null : mode === "of" ? `${(x * y / 100).toFixed(2)} (${y}% of ${x})` : mode === "what" ? `${(x / y * 100).toFixed(2)}%` : `${((y - x) / Math.abs(x) * 100).toFixed(2)}%`;
+  return <div className="flex flex-col gap-5">
+    <div className="flex flex-wrap gap-2">{([{id:"of",label:"X% of Y"},{id:"what",label:"X is what % of Y"},{id:"change",label:"Percentage change"}] as const).map((item)=><Button key={item.id} type="button" size="sm" variant={mode===item.id?"default":"outline"} onClick={()=>setMode(item.id)}>{item.label}</Button>)}</div>
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <NumberField label={mode === "change" ? "Original value" : mode === "what" ? "Part (X)" : "Value (Y)"} value={a} onChange={setA}/>
+      <NumberField label={mode === "change" ? "New value" : mode === "what" ? "Total (Y)" : "Percentage"} value={b} onChange={setB} suffix={mode === "of" ? "%" : undefined}/>
     </div>
-  );
+    {result && <ResultBox>{result}</ResultBox>}
+    {mode === "change" && x < 0 && valid && <p className="text-xs text-muted-foreground">Percentage change uses the absolute original value as the denominator.</p>}
+  </div>;
 }
 
 function BmiCalculator() {
-  const [height, setHeight] = React.useState("");
-  const [weight, setWeight] = React.useState("");
-  const h = parseFloat(height) / 100;
-  const w = parseFloat(weight);
-  const valid = h > 0 && w > 0;
-  const bmi = valid ? w / (h * h) : null;
-
-  function category(bmi: number) {
-    if (bmi < 18.5) return "Underweight";
-    if (bmi < 25) return "Normal weight";
-    if (bmi < 30) return "Overweight";
-    return "Obese";
-  }
-
-  return (
-    <div className="flex flex-col gap-5">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <NumberField label="Height" value={height} onChange={setHeight} suffix="cm" />
-        <NumberField label="Weight" value={weight} onChange={setWeight} suffix="kg" />
-      </div>
-      {bmi && (
-        <ResultBox>
-          BMI: {bmi.toFixed(1)} — {category(bmi)}
-        </ResultBox>
-      )}
-    </div>
-  );
+  const [unit,setUnit]=React.useState<"metric"|"imperial">("metric"); const [height,setHeight]=React.useState(""); const [weight,setWeight]=React.useState("");
+  const h=Number(height); const w=Number(weight); const valid=height.trim()!==""&&weight.trim()!==""&&h>0&&w>0;
+  const bmi=valid?(unit==="metric"?w/Math.pow(h/100,2):(w*703)/Math.pow(h,2)):null;
+  const category=bmi===null?"":bmi<18.5?"Underweight":bmi<25?"Normal weight":bmi<30?"Overweight":"Obesity range";
+  return <div className="flex flex-col gap-5">
+    <div className="flex gap-2"><Button type="button" size="sm" variant={unit==="metric"?"default":"outline"} onClick={()=>{setUnit("metric");setHeight("");setWeight("");}}>Metric</Button><Button type="button" size="sm" variant={unit==="imperial"?"default":"outline"} onClick={()=>{setUnit("imperial");setHeight("");setWeight("");}}>Imperial</Button></div>
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2"><NumberField label={`Height (${unit==="metric"?"cm":"inches"})`} value={height} onChange={setHeight}/><NumberField label={`Weight (${unit==="metric"?"kg":"lb"})`} value={weight} onChange={setWeight}/></div>
+    {bmi!==null&&Number.isFinite(bmi)&&<ResultBox>BMI: {bmi.toFixed(1)} — {category}</ResultBox>}
+    <p className="text-xs text-muted-foreground">BMI is a screening measure for adults, not a diagnosis. It may not be appropriate for children, pregnancy or some athletes.</p>
+  </div>;
 }
 
+function parseDate(value:string) { const [y,m,d]=value.split("-").map(Number); return new Date(Date.UTC(y,m-1,d)); }
 function AgeCalculator() {
-  const [birthDate, setBirthDate] = React.useState("");
-  const [targetDate, setTargetDate] = React.useState(
-    new Date().toISOString().slice(0, 10)
-  );
-
-  let result: string | null = null;
-  if (birthDate && targetDate) {
-    const start = new Date(birthDate);
-    const end = new Date(targetDate);
-    if (end >= start) {
-      let years = end.getFullYear() - start.getFullYear();
-      let months = end.getMonth() - start.getMonth();
-      let days = end.getDate() - start.getDate();
-      if (days < 0) {
-        months -= 1;
-        days += new Date(end.getFullYear(), end.getMonth(), 0).getDate();
-      }
-      if (months < 0) {
-        years -= 1;
-        months += 12;
-      }
-      result = `${years} years, ${months} months, ${days} days`;
-    }
-  }
-
-  return (
-    <div className="flex flex-col gap-5">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium">Birth date</label>
-          <Input type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium">As of date</label>
-          <Input type="date" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} />
-        </div>
-      </div>
-      {result && <ResultBox>{result}</ResultBox>}
-    </div>
-  );
+  const today=new Date(); const todayString=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
+  const [birth,setBirth]=React.useState(""); const [target,setTarget]=React.useState(todayString);
+  let result: {years:number;months:number;days:number;totalDays:number}|null=null;
+  if(birth&&target){const s=parseDate(birth);const e=parseDate(target);if(e>=s){let years=e.getUTCFullYear()-s.getUTCFullYear();let months=e.getUTCMonth()-s.getUTCMonth();let days=e.getUTCDate()-s.getUTCDate();if(days<0){months--;days+=new Date(Date.UTC(e.getUTCFullYear(),e.getUTCMonth(),0)).getUTCDate();}if(months<0){years--;months+=12;}result={years,months,days,totalDays:Math.floor((e.getTime()-s.getTime())/86400000)};}}
+  return <div className="flex flex-col gap-5"><div className="grid grid-cols-1 gap-4 sm:grid-cols-2"><div className="flex flex-col gap-1.5"><label className="text-sm font-medium">Birth date</label><Input type="date" max={target||undefined} value={birth} onChange={e=>setBirth(e.target.value)}/></div><div className="flex flex-col gap-1.5"><label className="text-sm font-medium">Calculate age on</label><Input type="date" min={birth||undefined} value={target} onChange={e=>setTarget(e.target.value)}/></div></div>{result&&<><ResultBox>{result.years} years, {result.months} months, {result.days} days</ResultBox><p className="text-center text-sm text-muted-foreground">Total elapsed days: {result.totalDays.toLocaleString()}</p></>}{birth&&target&&parseDate(target)<parseDate(birth)&&<p role="alert" className="text-sm text-destructive">The target date must be on or after the birth date.</p>}</div>;
 }
 
-function DiscountCalculator() {
-  const [price, setPrice] = React.useState("");
-  const [discount, setDiscount] = React.useState("");
-  const p = parseFloat(price);
-  const d = parseFloat(discount);
-  const valid = p > 0 && d >= 0;
-  const saved = valid ? (p * d) / 100 : null;
-  const final = valid ? p - (saved ?? 0) : null;
-
-  return (
-    <div className="flex flex-col gap-5">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <NumberField label="Original price" value={price} onChange={setPrice} suffix="$" />
-        <NumberField label="Discount" value={discount} onChange={setDiscount} suffix="%" />
-      </div>
-      {final !== null && saved !== null && (
-        <ResultBox>
-          Final price: ${final.toFixed(2)} (save ${saved.toFixed(2)})
-        </ResultBox>
-      )}
-    </div>
-  );
+const currencies=["USD","EUR","GBP","INR","CAD","AUD","JPY"] as const;
+function MoneyFields({price,setPrice,currency,setCurrency,discount,setDiscount}:{price:string;setPrice:(v:string)=>void;currency:string;setCurrency:(v:string)=>void;discount:string;setDiscount:(v:string)=>void}){
+ return <><div className="grid grid-cols-1 gap-4 sm:grid-cols-2"><NumberField label="Original price" value={price} onChange={setPrice} min={0}/><NumberField label="Discount" value={discount} onChange={setDiscount} suffix="%" min={0}/></div><div className="flex flex-wrap items-center gap-2"><label htmlFor="currency" className="text-sm font-medium">Currency</label><select id="currency" className="rounded-lg border border-input bg-background px-3 py-2 text-sm" value={currency} onChange={e=>setCurrency(e.target.value)}>{currencies.map(c=><option key={c}>{c}</option>)}</select></div></>;
 }
+function formatMoney(value:number,currency:string){return new Intl.NumberFormat(undefined,{style:"currency",currency,maximumFractionDigits:2}).format(value);}
+function DiscountCalculator(){const[price,setPrice]=React.useState("");const[discount,setDiscount]=React.useState("");const[currency,setCurrency]=React.useState("USD");const p=Number(price);const d=Number(discount);const valid=price.trim()!==""&&discount.trim()!==""&&Number.isFinite(p)&&Number.isFinite(d)&&p>=0&&d>=0&&d<=100;const saved=valid?p*d/100:0;return <div className="flex flex-col gap-5"><MoneyFields price={price} setPrice={setPrice} discount={discount} setDiscount={setDiscount} currency={currency} setCurrency={setCurrency}/>{valid&&<ResultBox>Final price: {formatMoney(p-saved,currency)} · Save {formatMoney(saved,currency)}</ResultBox>}{discount!==""&&d>100&&<p role="alert" className="text-sm text-destructive">Discount cannot exceed 100%.</p>}</div>;}
+function LoanEmiCalculator(){const[amount,setAmount]=React.useState("");const[rate,setRate]=React.useState("");const[term,setTerm]=React.useState("");const[currency,setCurrency]=React.useState("USD");const p=Number(amount),annual=Number(rate),months=Number(term);const valid=amount.trim()!==""&&rate.trim()!==""&&term.trim()!==""&&Number.isFinite(p)&&Number.isFinite(annual)&&Number.isFinite(months)&&p>0&&annual>=0&&months>0&&Number.isInteger(months);let emi:number|null=null;if(valid){const r=annual/1200;emi=r===0?p/months:p*r*Math.pow(1+r,months)/(Math.pow(1+r,months)-1);}const total=emi===null?null:emi*months;return <div className="flex flex-col gap-5"><div className="grid grid-cols-1 gap-4 sm:grid-cols-3"><NumberField label="Loan principal" value={amount} onChange={setAmount} min={0}/><NumberField label="Annual interest rate" value={rate} onChange={setRate} suffix="%" min={0}/><NumberField label="Loan term" value={term} onChange={setTerm} suffix="months" min={1} step="1"/></div><div className="flex flex-wrap items-center gap-2"><label htmlFor="loan-currency" className="text-sm font-medium">Currency</label><select id="loan-currency" className="rounded-lg border border-input bg-background px-3 py-2 text-sm" value={currency} onChange={e=>setCurrency(e.target.value)}>{currencies.map(c=><option key={c}>{c}</option>)}</select></div>{emi!==null&&total!==null&&<div className="grid gap-3 sm:grid-cols-2"><ResultBox>Monthly payment: {formatMoney(emi,currency)}</ResultBox><ResultBox>Total interest: {formatMoney(total-p,currency)}</ResultBox></div>}<p className="text-xs text-muted-foreground">Estimate assumes a fixed annual nominal interest rate and equal monthly payments. Taxes, fees and lender-specific rounding are excluded.</p></div>;}
 
-function LoanEmiCalculator() {
-  const [amount, setAmount] = React.useState("");
-  const [rate, setRate] = React.useState("");
-  const [term, setTerm] = React.useState("");
-
-  const p = parseFloat(amount);
-  const annualRate = parseFloat(rate);
-  const months = parseFloat(term);
-  const valid = p > 0 && annualRate >= 0 && months > 0;
-
-  let emi: number | null = null;
-  let totalInterest: number | null = null;
-  if (valid) {
-    const monthlyRate = annualRate / 12 / 100;
-    if (monthlyRate === 0) {
-      emi = p / months;
-    } else {
-      emi =
-        (p * monthlyRate * Math.pow(1 + monthlyRate, months)) /
-        (Math.pow(1 + monthlyRate, months) - 1);
-    }
-    totalInterest = emi * months - p;
-  }
-
-  return (
-    <div className="flex flex-col gap-5">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <NumberField label="Loan amount" value={amount} onChange={setAmount} suffix="$" />
-        <NumberField label="Interest rate (annual)" value={rate} onChange={setRate} suffix="%" />
-        <NumberField label="Term" value={term} onChange={setTerm} suffix="months" />
-      </div>
-      {emi !== null && totalInterest !== null && (
-        <ResultBox>
-          Monthly EMI: ${emi.toFixed(2)} — Total interest: ${totalInterest.toFixed(2)}
-        </ResultBox>
-      )}
-    </div>
-  );
-}
-
-function GpaCalculator() {
-  const GRADE_POINTS: Record<string, number> = {
-    "A": 4.0, "A-": 3.7, "B+": 3.3, "B": 3.0, "B-": 2.7,
-    "C+": 2.3, "C": 2.0, "C-": 1.7, "D": 1.0, "F": 0,
-  };
-  const [courses, setCourses] = React.useState([{ credits: "", grade: "A" }]);
-
-  function updateCourse(i: number, field: "credits" | "grade", value: string) {
-    const next = [...courses];
-    next[i] = { ...next[i], [field]: value };
-    setCourses(next);
-  }
-
-  const totalCredits = courses.reduce((sum, c) => sum + (parseFloat(c.credits) || 0), 0);
-  const totalPoints = courses.reduce(
-    (sum, c) => sum + (parseFloat(c.credits) || 0) * GRADE_POINTS[c.grade],
-    0
-  );
-  const gpa = totalCredits > 0 ? totalPoints / totalCredits : null;
-
-  return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-3">
-        {courses.map((c, i) => (
-          <div key={i} className="grid grid-cols-2 gap-3">
-            <NumberField
-              label={`Course ${i + 1} credits`}
-              value={c.credits}
-              onChange={(v) => updateCourse(i, "credits", v)}
-            />
-            <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium">Grade</label>
-              <select
-                value={c.grade}
-                onChange={(e) => updateCourse(i, "grade", e.target.value)}
-                className="h-11 rounded-xl border border-input bg-background px-3 text-sm"
-              >
-                {Object.keys(GRADE_POINTS).map((g) => (
-                  <option key={g} value={g}>{g}</option>
-                ))}
-              </select>
-            </div>
-          </div>
-        ))}
-      </div>
-      <div className="flex gap-2">
-        <Button variant="secondary" size="sm" onClick={() => setCourses([...courses, { credits: "", grade: "A" }])}>
-          Add course
-        </Button>
-        {courses.length > 1 && (
-          <Button variant="secondary" size="sm" onClick={() => setCourses(courses.slice(0, -1))}>
-            Remove last
-          </Button>
-        )}
-      </div>
-      {gpa !== null && totalCredits > 0 && <ResultBox>GPA: {gpa.toFixed(2)}</ResultBox>}
-    </div>
-  );
-}
-
-function CompoundInterestCalculator() {
-  const [principal, setPrincipal] = React.useState("");
-  const [rate, setRate] = React.useState("");
-  const [years, setYears] = React.useState("");
-  const [frequency, setFrequency] = React.useState("12");
-
-  const p = parseFloat(principal);
-  const r = parseFloat(rate) / 100;
-  const t = parseFloat(years);
-  const n = parseFloat(frequency);
-  const valid = p > 0 && r >= 0 && t > 0 && n > 0;
-
-  const futureValue = valid ? p * Math.pow(1 + r / n, n * t) : null;
-  const interestEarned = futureValue !== null ? futureValue - p : null;
-
-  return (
-    <div className="flex flex-col gap-5">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <NumberField label="Principal" value={principal} onChange={setPrincipal} suffix="$" />
-        <NumberField label="Annual interest rate" value={rate} onChange={setRate} suffix="%" />
-        <NumberField label="Years" value={years} onChange={setYears} />
-        <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium">Compounding frequency</label>
-          <select
-            value={frequency}
-            onChange={(e) => setFrequency(e.target.value)}
-            className="h-11 rounded-xl border border-input bg-background px-3 text-sm"
-          >
-            <option value="1">Annually</option>
-            <option value="4">Quarterly</option>
-            <option value="12">Monthly</option>
-            <option value="365">Daily</option>
-          </select>
-        </div>
-      </div>
-      {futureValue !== null && interestEarned !== null && (
-        <ResultBox>
-          Future value: ${futureValue.toFixed(2)} (interest earned: ${interestEarned.toFixed(2)})
-        </ResultBox>
-      )}
-    </div>
-  );
-}
-
-function MortgageCalculator() {
-  const [amount, setAmount] = React.useState("");
-  const [rate, setRate] = React.useState("");
-  const [years, setYears] = React.useState("");
-
-  const p = parseFloat(amount);
-  const annualRate = parseFloat(rate);
-  const termYears = parseFloat(years);
-  const valid = p > 0 && annualRate >= 0 && termYears > 0;
-
-  let monthlyPayment: number | null = null;
-  let totalPaid: number | null = null;
-  let totalInterest: number | null = null;
-  if (valid) {
-    const months = termYears * 12;
-    const monthlyRate = annualRate / 12 / 100;
-    monthlyPayment =
-      monthlyRate === 0
-        ? p / months
-        : (p * monthlyRate * Math.pow(1 + monthlyRate, months)) / (Math.pow(1 + monthlyRate, months) - 1);
-    totalPaid = monthlyPayment * months;
-    totalInterest = totalPaid - p;
-  }
-
-  return (
-    <div className="flex flex-col gap-5">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <NumberField label="Loan amount" value={amount} onChange={setAmount} suffix="$" />
-        <NumberField label="Interest rate (annual)" value={rate} onChange={setRate} suffix="%" />
-        <NumberField label="Term" value={years} onChange={setYears} suffix="years" />
-      </div>
-      {monthlyPayment !== null && totalInterest !== null && (
-        <ResultBox>
-          Monthly payment: ${monthlyPayment.toFixed(2)} — Total interest: ${totalInterest.toFixed(2)}
-        </ResultBox>
-      )}
-    </div>
-  );
-}
-
-function TipCalculator() {
-  const [bill, setBill] = React.useState("");
-  const [tipPercent, setTipPercent] = React.useState("15");
-  const [people, setPeople] = React.useState("1");
-
-  const b = parseFloat(bill);
-  const tp = parseFloat(tipPercent);
-  const numPeople = parseFloat(people) || 1;
-  const valid = b > 0 && tp >= 0;
-
-  const tipAmount = valid ? b * (tp / 100) : null;
-  const total = valid ? b + (tipAmount || 0) : null;
-  const perPerson = total !== null ? total / numPeople : null;
-
-  return (
-    <div className="flex flex-col gap-5">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <NumberField label="Bill amount" value={bill} onChange={setBill} suffix="$" />
-        <NumberField label="Tip" value={tipPercent} onChange={setTipPercent} suffix="%" />
-        <NumberField label="Number of people" value={people} onChange={setPeople} />
-      </div>
-      {tipAmount !== null && total !== null && perPerson !== null && (
-        <ResultBox>
-          Tip: ${tipAmount.toFixed(2)} — Total: ${total.toFixed(2)} — Per person: ${perPerson.toFixed(2)}
-        </ResultBox>
-      )}
-    </div>
-  );
-}
-
-const UNIT_GROUPS: Record<string, Record<string, number>> = {
-  length: { Meters: 1, Kilometers: 1000, Centimeters: 0.01, Miles: 1609.34, Yards: 0.9144, Feet: 0.3048, Inches: 0.0254 },
-  weight: { Kilograms: 1, Grams: 0.001, Pounds: 0.453592, Ounces: 0.0283495 },
-};
-
-function UnitConverter() {
-  const [category, setCategory] = React.useState<"length" | "weight" | "temperature">("length");
-  const units = category === "temperature" ? ["Celsius", "Fahrenheit", "Kelvin"] : Object.keys(UNIT_GROUPS[category]);
-  const [from, setFrom] = React.useState(units[0]);
-  const [to, setTo] = React.useState(units[1]);
-  const [value, setValue] = React.useState("");
-
-  React.useEffect(() => {
-    const newUnits = category === "temperature" ? ["Celsius", "Fahrenheit", "Kelvin"] : Object.keys(UNIT_GROUPS[category]);
-    setFrom(newUnits[0]);
-    setTo(newUnits[1]);
-  }, [category]);
-
-  function convertTemp(v: number, fromUnit: string, toUnit: string) {
-    let celsius = v;
-    if (fromUnit === "Fahrenheit") celsius = (v - 32) * (5 / 9);
-    if (fromUnit === "Kelvin") celsius = v - 273.15;
-    if (toUnit === "Celsius") return celsius;
-    if (toUnit === "Fahrenheit") return celsius * (9 / 5) + 32;
-    return celsius + 273.15;
-  }
-
-  const v = parseFloat(value);
-  let result: number | null = null;
-  if (!isNaN(v)) {
-    if (category === "temperature") {
-      result = convertTemp(v, from, to);
-    } else {
-      const table = UNIT_GROUPS[category];
-      result = (v * table[from]) / table[to];
-    }
-  }
-
-  return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-1.5">
-        <label className="text-sm font-medium">Category</label>
-        <select
-          value={category}
-          onChange={(e) => setCategory(e.target.value as typeof category)}
-          className="h-11 rounded-xl border border-input bg-background px-3 text-sm"
-        >
-          <option value="length">Length</option>
-          <option value="weight">Weight</option>
-          <option value="temperature">Temperature</option>
-        </select>
-      </div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <NumberField label="Value" value={value} onChange={setValue} />
-        <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium">From</label>
-          <select value={from} onChange={(e) => setFrom(e.target.value)} className="h-11 rounded-xl border border-input bg-background px-3 text-sm">
-            {units.map((u) => <option key={u} value={u}>{u}</option>)}
-          </select>
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium">To</label>
-          <select value={to} onChange={(e) => setTo(e.target.value)} className="h-11 rounded-xl border border-input bg-background px-3 text-sm">
-            {units.map((u) => <option key={u} value={u}>{u}</option>)}
-          </select>
-        </div>
-      </div>
-      {result !== null && (
-        <ResultBox>
-          {value} {from} = {result.toFixed(4)} {to}
-        </ResultBox>
-      )}
-    </div>
-  );
-}
-
-function GenericComingSoon() {
-  return (
-    <p className="rounded-xl bg-surface px-4 py-6 text-center text-sm text-muted-foreground">
-      This calculator is being wired up. Try Percentage, BMI, Age, Discount,
-      or Loan EMI in the meantime.
-    </p>
-  );
-}
-
-export function CalculatorEngine({ slug }: { slug: string }) {
-  switch (slug) {
-    case "percentage-calculator":
-      return <PercentageCalculator />;
-    case "bmi-calculator":
-      return <BmiCalculator />;
-    case "age-calculator":
-      return <AgeCalculator />;
-    case "discount-calculator":
-      return <DiscountCalculator />;
-    case "loan-emi-calculator":
-      return <LoanEmiCalculator />;
-    case "gpa-calculator-tool":
-      return <GpaCalculator />;
-    case "compound-interest-calculator":
-      return <CompoundInterestCalculator />;
-    case "mortgage-calculator":
-      return <MortgageCalculator />;
-    case "tip-calculator":
-      return <TipCalculator />;
-case "unit-converter":
-      return <UnitConverter />;
-    default:
-  
-      return <GenericComingSoon />;
-  }
-}
+export function CalculatorEngine({slug}:{slug:string}){switch(slug){case"percentage-calculator":return <PercentageCalculator/>;case"bmi-calculator":return <BmiCalculator/>;case"age-calculator":return <AgeCalculator/>;case"discount-calculator":return <DiscountCalculator/>;case"loan-emi-calculator":return <LoanEmiCalculator/>;default:return <p className="rounded-xl bg-surface px-4 py-6 text-center text-sm text-muted-foreground">This calculator is not available yet. Please check back soon.</p>;}}

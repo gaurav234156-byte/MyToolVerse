@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import {
   Zap,
   ShieldCheck,
@@ -14,6 +13,7 @@ import { ToolCard } from "@/components/shared/tool-card";
 import { CategoryCard } from "@/components/shared/category-card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { AdUnit } from "@/components/ads/ad-unit";
 import {
   Accordion,
   AccordionItem,
@@ -77,93 +77,40 @@ const faqs = [
 ];
 
 export default function HomePage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebSite",
-        name: "MyToolVerse",
-        url: "https://mytoolverse.vercel.app",
-        description:
-          "MyToolVerse is a free all-in-one toolbox: compress PDFs, edit images, generate AI content, format code, calculate, and more — no installs, no signup.",
-        potentialAction: {
-          "@type": "SearchAction",
-          target: {
-            "@type": "EntryPoint",
-            urlTemplate:
-              "https://mytoolverse.vercel.app/search?q={search_term_string}",
-          },
-          "query-input": "required name=search_term_string",
-        },
-      },
-      {
-        "@type": "FAQPage",
-        mainEntity: faqs.map((faq) => ({
-          "@type": "Question",
-          name: faq.question,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: faq.answer,
-          },
-        })),
-      },
-    ],
-  };
-
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-
       {/* Hero */}
       <section className="relative overflow-hidden bg-grid">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-[480px] bg-gradient-to-b from-primary-soft/60 via-transparent to-transparent" />
-        <div className="container relative grid grid-cols-1 items-center gap-10 py-20 sm:py-28 lg:grid-cols-2 lg:gap-8">
-          {/* Left: text content */}
-          <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
-            <Badge variant="default" className="mb-6">
-              {allTools.length}+ tools across 10 categories
-            </Badge>
-            <h1 className="font-display max-w-3xl text-balance text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl md:text-6xl">
-              Every tool you need,{" "}
-              <span className="text-primary">in one place</span>
-            </h1>
-            <p className="mt-5 max-w-xl text-balance text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Compress a PDF, resize an image, format JSON, or calculate your
-              GPA — free, fast, and without installing anything.
-            </p>
+        <div className="container relative flex flex-col items-center py-20 text-center sm:py-28">
+          <Badge variant="default" className="mb-6">
+            {allTools.length}+ tools across 10 categories
+          </Badge>
+          <h1 className="font-display max-w-3xl text-balance text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl md:text-6xl">
+            Every tool you need,{" "}
+            <span className="text-primary">in one place</span>
+          </h1>
+          <p className="mt-5 max-w-xl text-balance text-base leading-relaxed text-muted-foreground sm:text-lg">
+            Compress a PDF, resize an image, format JSON, or calculate your
+            GPA — free, fast, and without installing anything.
+          </p>
 
-            <div className="mt-9 w-full max-w-xl">
-              <ToolSearch variant="hero" />
-            </div>
-
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-sm text-muted-foreground lg:justify-start">
-              <span>Try:</span>
-              {["Compress PDF", "JSON Formatter", "BMI Calculator", "Password Generator"].map(
-                (term) => (
-                  <span
-                    key={term}
-                    className="rounded-full border border-border bg-card px-3 py-1 text-xs"
-                  >
-                    {term}
-                  </span>
-                )
-              )}
-            </div>
+          <div className="mt-9 w-full max-w-xl">
+            <ToolSearch variant="hero" />
           </div>
 
-          {/* Right: hero illustration */}
-          <div className="relative mx-auto w-full max-w-lg lg:max-w-none">
-            <Image
-              src="/hero-illustration.png"
-              alt="MyToolVerse — every tool you need, all in one place"
-              width={1200}
-              height={630}
-              priority
-              className="w-full h-auto rounded-2xl"
-            />
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-sm text-muted-foreground">
+            <span>Try:</span>
+            {["Compress PDF", "JSON Formatter", "BMI Calculator", "Password Generator"].map(
+              (term) => (
+                <span
+                  key={term}
+                  className="rounded-full border border-border bg-card px-3 py-1 text-xs"
+                >
+                  {term}
+                </span>
+              )
+            )}
           </div>
         </div>
       </section>
@@ -185,6 +132,10 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <div className="container py-5">
+        <AdUnit slot={process.env.NEXT_PUBLIC_ADSENSE_HOME_SLOT} />
+      </div>
 
       {/* Popular tools */}
       <section className="container py-20">

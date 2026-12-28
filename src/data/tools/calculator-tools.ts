@@ -6,7 +6,7 @@ export const calculatorTools: Tool[] = [
     name: "Percentage Calculator",
     shortDescription: "Find percentages, increases, and decreases instantly.",
     longDescription:
-      "Percentage Calculator handles the three common percentage problems: what is X% of Y, what percent is X of Y, and percentage change between two numbers. Enter your values and get the answer with the formula shown.",
+      "Calculate a percentage of a value, find what percentage one number is of another, or calculate percentage increase and decrease. Choose the calculation mode and enter your numbers.",
     category: "calculator-tools",
     engine: "calculator-generic",
     acceptsUpload: false,
@@ -14,8 +14,8 @@ export const calculatorTools: Tool[] = [
     popular: true,
     isLive: true,
     faqs: [
-      { question: "Can it calculate percentage increase and decrease?", answer: "Yes, switch to the change mode and enter your starting and ending values." },
-      { question: "Does it handle negative numbers?", answer: "Yes, percentage change works correctly with negative starting or ending values." },
+      { question: "Can it calculate percentage increase and decrease?", answer: "Yes. Select Percentage change, then enter the original value and the new value." },
+      { question: "Does it handle negative numbers?", answer: "The calculator accepts negative values and uses the absolute original value as the percentage-change denominator. For financial reporting, confirm the convention required by your use case." },
     ],
   },
   {
@@ -23,7 +23,7 @@ export const calculatorTools: Tool[] = [
     name: "BMI Calculator",
     shortDescription: "Calculate body mass index from height and weight.",
     longDescription:
-      "BMI Calculator works out body mass index using metric or imperial units and tells you which weight category it falls into, based on standard adult BMI ranges.",
+      "Calculate adult body mass index using metric (centimetres and kilograms) or imperial (inches and pounds) units. The result includes a general adult BMI category; BMI is a screening measure, not a diagnosis.",
     category: "calculator-tools",
     engine: "calculator-generic",
     acceptsUpload: false,
@@ -31,7 +31,7 @@ export const calculatorTools: Tool[] = [
     isLive: true,
     faqs: [
       { question: "Is BMI accurate for everyone?", answer: "BMI is a general screening measure and doesn't account for muscle mass, so it may be less accurate for athletes." },
-      { question: "Can I use pounds and inches?", answer: "Yes, toggle to imperial units before entering your height and weight." },
+      { question: "Can I use pounds and inches?", answer: "Yes, select Imperial and enter height in inches and weight in pounds." },
     ],
   },
   {
@@ -39,7 +39,7 @@ export const calculatorTools: Tool[] = [
     name: "Loan EMI Calculator",
     shortDescription: "Work out monthly loan payments and total interest.",
     longDescription:
-      "Loan EMI Calculator estimates your equal monthly installment based on loan amount, interest rate, and term, and breaks down how much of your total repayment goes to interest.",
+      "Estimate equal monthly loan payments, total repayment and total interest using principal, annual nominal interest rate and a whole-number term in months. Choose a display currency; the calculator does not convert exchange rates.",
     category: "calculator-tools",
     engine: "calculator-generic",
     acceptsUpload: false,
@@ -55,7 +55,7 @@ export const calculatorTools: Tool[] = [
     name: "Age Calculator",
     shortDescription: "Find exact age in years, months, and days.",
     longDescription:
-      "Age Calculator works out the precise time between a birth date and any target date, broken down into years, months, and days, plus total days lived.",
+      "Calculate age between a birth date and a target date in years, months and days, and see the total elapsed days. Dates are compared as calendar dates to avoid time-zone shifts.",
     category: "calculator-tools",
     engine: "calculator-generic",
     acceptsUpload: false,
@@ -70,7 +70,7 @@ export const calculatorTools: Tool[] = [
     name: "Discount Calculator",
     shortDescription: "Find the sale price after a percentage discount.",
     longDescription:
-      "Discount Calculator takes an original price and discount percentage and shows the amount saved and the final price you'll pay.",
+      "Calculate the savings and final price after a discount of 0–100%. Choose a currency for formatting; no currency conversion is performed.",
     category: "calculator-tools",
     engine: "calculator-generic",
     acceptsUpload: false,
@@ -88,7 +88,7 @@ export const calculatorTools: Tool[] = [
     category: "calculator-tools",
     engine: "calculator-generic",
     acceptsUpload: false,
-    isLive: true,
+    isLive: false,
     faqs: [
       { question: "Does it support different GPA scales?", answer: "The standard 4.0 scale is supported, with other scales planned." },
     ],
@@ -102,7 +102,7 @@ export const calculatorTools: Tool[] = [
     category: "calculator-tools",
     engine: "calculator-generic",
     acceptsUpload: false,
-    isLive: true,
+    isLive: false,
     faqs: [
       { question: "Can I include monthly contributions?", answer: "This is on the roadmap for a future update." },
     ],
@@ -116,7 +116,7 @@ export const calculatorTools: Tool[] = [
     category: "calculator-tools",
     engine: "calculator-generic",
     acceptsUpload: false,
-    isLive: true,
+    isLive: false,
     faqs: [
       { question: "Does this include property tax and insurance?", answer: "Not yet, this estimates principal and interest only." },
     ],
@@ -130,7 +130,7 @@ export const calculatorTools: Tool[] = [
     category: "calculator-tools",
     engine: "calculator-generic",
     acceptsUpload: false,
-    isLive: true,
+    isLive: false,
     faqs: [
       { question: "Can I split unevenly between people?", answer: "Even splitting is supported now; custom splits are planned." },
     ],
@@ -145,7 +145,7 @@ export const calculatorTools: Tool[] = [
     engine: "calculator-generic",
     acceptsUpload: false,
     popular: true,
-    isLive: true,
+    isLive: false,
     faqs: [
       { question: "Which unit categories are supported?", answer: "Length, weight, volume, and temperature, with more categories planned." },
     ],
@@ -159,7 +159,7 @@ export const calculatorTools: Tool[] = [
     category: "calculator-tools",
     engine: "calculator-generic",
     acceptsUpload: false,
-    isLive: true,
+    isLive: false,
     faqs: [
       { question: "Are exchange rates live?", answer: "Live rates are coming soon; this interface is ready and waiting on the data feed." },
     ],

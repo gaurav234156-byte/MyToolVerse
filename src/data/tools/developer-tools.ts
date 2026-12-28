@@ -181,7 +181,7 @@ export const developerTools: Tool[] = [
     category: "developer-tools",
     engine: "dev-generic",
     acceptsUpload: false,
-    isLive: true,
+    isLive: false,
     faqs: [
       { question: "Does this rename variables too?", answer: "No, this performs basic whitespace minification only, not full variable mangling." },
     ],
@@ -266,7 +266,7 @@ export const developerTools: Tool[] = [
     category: "developer-tools",
     engine: "dev-generic",
     acceptsUpload: false,
-    isLive: true,
+    isLive: false,
     faqs: [
       { question: "Does it support tables and code blocks?", answer: "Yes, standard Markdown including tables, code blocks, and links renders correctly." },
     ],
@@ -280,7 +280,7 @@ export const developerTools: Tool[] = [
     category: "developer-tools",
     engine: "dev-generic",
     acceptsUpload: false,
-    isLive: true,
+    isLive: false,
     faqs: [
       { question: "Can I add more than two colors?", answer: "Yes, add as many color stops as you need along the gradient." },
     ],

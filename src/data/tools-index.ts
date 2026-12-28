@@ -33,11 +33,8 @@ export const toolsByCategory: Record<CategorySlug, Tool[]> = allTools.reduce(
   {} as Record<CategorySlug, Tool[]>
 );
 
-export function getToolBySlug(slug: string, category?: string): Tool | undefined {
-  if (category) {
-    return allTools.find((t) => t.slug === slug && t.category === category);
-  }
-  return allTools.find((t) => t.slug === slug);
+export function getToolBySlug(category: string, slug: string): Tool | undefined {
+  return allTools.find((t) => t.category === category && t.slug === slug);
 }
 
 export function getToolsByCategory(category: CategorySlug): Tool[] {
@@ -50,8 +47,8 @@ export function getRelatedTools(tool: Tool, limit = 4): Tool[] {
     .slice(0, limit);
 }
 
-export const popularTools: Tool[] = allTools.filter((t) => t.popular);
-export const trendingTools: Tool[] = allTools.filter((t) => t.trending);
+export const popularTools: Tool[] = allTools.filter((t) => t.popular && t.isLive);
+export const trendingTools: Tool[] = allTools.filter((t) => t.trending && t.isLive);
 
 export function searchTools(query: string): Tool[] {
   const q = query.trim().toLowerCase();

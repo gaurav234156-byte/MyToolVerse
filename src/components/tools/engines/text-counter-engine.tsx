@@ -10,7 +10,7 @@ export function TextCounterEngine({ slug }: { slug: string }) {
   const charactersNoSpaces = text.replace(/\s/g, "").length;
   const sentences = text.trim() ? (text.match(/[.!?]+/g) || []).length : 0;
   const paragraphs = text.trim() ? text.split(/\n\s*\n/).filter((p) => p.trim()).length : 0;
-  const readingTime = Math.max(1, Math.ceil(words / 200));
+  const readingTime = words === 0 ? 0 : Math.max(1, Math.ceil(words / 200));
 
   const frequency = React.useMemo(() => {
     if (!text.trim()) return [];
